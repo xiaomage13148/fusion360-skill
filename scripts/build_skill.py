@@ -19,7 +19,8 @@ def source_files():
         if path.is_symlink():
             raise ValueError("release source must not contain symlinks: %s" % path)
         if path.is_file():
-            files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
+            # Keep the archive identical across Git checkouts with different core.autocrlf.
+            files[path.relative_to(ROOT).as_posix()] = path.read_bytes().replace(b"\r\n", b"\n")
     if "fusion360-mcp-cad/SKILL.md" not in files:
         raise ValueError("missing SKILL.md")
     return files

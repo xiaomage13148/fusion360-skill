@@ -2,12 +2,12 @@
 
 为支持 Skill 指令与工具调用的 AI 客户端提供一份共享建模流程，通过可用的 Fusion 360 连接能力创建、修改、检查参数化实体，并按需求交付模型文件。适用于机械零件、外壳、支架和打印件，不绑定 CodeBuddy 或特定模型。
 
-本仓库提供 Skill 与辅助脚本，Fusion 360 MCP 插件需另行安装。Skill 安装和 MCP 连接是两个独立步骤；接入目标与验证范围见 [客户端指南](docs/clients.md)。
+本仓库提供 Skill 与辅助脚本。使用 Fusion 桌面内置的 MCP Server 时无需另装插件。Skill 安装和 MCP 连接是两个独立步骤，接入目标与验证范围见 [客户端指南](docs/clients.md)。
 
 ## 快速开始
 
 1. 将 [fusion360-mcp-cad](fusion360-mcp-cad/SKILL.md) 所在的完整目录放入客户端支持的 Skill 目录，或在支持导入的客户端导入 [发布包](fusion360-mcp-cad.zip)。不要只复制 SKILL.md，参考文件也需要保留。
-2. 启动 Fusion 360 和对应 MCP 插件，在 AI 客户端中连接它。优先使用客户端已连接的工具；具体地址、传输和认证由所用服务决定。
+2. 启动 Fusion 并打开设计。已有连接可直接复用。首次使用[桌面内置 MCP 服务](https://help.autodesk.com/view/fusion360/ENU/?guid=ADSKMCP_FusionDesktopMcp_connecting_to_the_fusion_mcp_server_html)时，在“首选项 → 常规 → API”启用 Fusion MCP Server，客户端连接默认地址 `http://127.0.0.1:27182/mcp`，改过端口则使用实际值。其他适配器按各自说明配置。
 3. 显式选择或调用 `fusion360-mcp-cad`，描述任务。客户端没有原生 Skill 加载能力时，可明确要求读取该 SKILL.md，并在需要时读取其相对引用。
 
 示例请求：
@@ -32,7 +32,9 @@
 
 ## 可选辅助工具
 
-Python 3.10+，仅使用标准库。在仓库根目录运行：
+升级后可以要求客户端“使用 fusion360-mcp-cad，只读检查当前设计的 Fusion 版本、实体可见性、草图约束和时间线健康，保留当前视图”。[检查脚本](fusion360-mcp-cad/scripts/inspect_design.py) 通过 [MCP 只读调用](fusion360-mcp-cad/references/mcp-tools.md) 在 Fusion 内执行。
+
+以下两个本地辅助脚本使用 Python 3.10+ 标准库。在仓库根目录运行：
 
 ```bash
 # 仅当需要独立诊断 HTTP 服务时使用；默认示例地址不是所有适配器的固定端点
@@ -63,6 +65,7 @@ fusion360-mcp-cad/
 │   └── 3d-print-rules.md            按需加载的打印建议
 └── scripts/
     ├── check_mcp_server.py
+    ├── inspect_design.py          Fusion 内执行的只读检查
     └── validate_part_params.py
 scripts/build_skill.py              从唯一源码生成/检查发布包
 tests/                             离线回归测试
@@ -77,7 +80,7 @@ python scripts/build_skill.py
 python scripts/build_skill.py --check
 ```
 
-源码目录是唯一维护来源，zip 由脚本生成并逐文件核对；不包含缓存、测试或客户端安装副本。更新客户端时重新复制完整 Skill 目录或导入新包，避免旧安装副本继续生效。历史 DeepSeek 草稿保留在 docs 中并标为历史资料，不作为运行规则。
+源码目录是唯一维护来源，zip 由脚本生成并逐文件核对，打包和检查时统一将 CRLF 转为 LF，不包含缓存、测试或客户端安装副本。更新客户端时重新复制完整 Skill 目录或导入新包，避免旧安装副本继续生效。历史 DeepSeek 草稿保留在 docs 中并标为历史资料，不作为运行规则。
 
 ## 当前验证范围
 

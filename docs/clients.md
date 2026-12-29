@@ -1,6 +1,21 @@
 # 客户端接入与验证记录
 
-核对日期：2026-10-30。各客户端复用同一份 `fusion360-mcp-cad/`，不复制维护建模规则。先安装 Skill，再配置 Fusion MCP；原生 Skill、MCP、图片传递和本地脚本是不同能力。
+客户端接入资料核对于 2026-10-30。各客户端复用同一份 `fusion360-mcp-cad/`。原生 Skill、MCP、图片传递和本地脚本是不同能力。
+
+## Fusion 2707.1.38 只读复核（2026-12-29 UTC）
+
+在 Codex 桌面会话通过已连接的 Fusion MCP 执行 [只读检查脚本](../fusion360-mcp-cad/scripts/inspect_design.py)，独立读取几何并获取当前方向的 640 × 400 PNG。活动文档前后一致，`isModified` 均为 false。HTTP 诊断另行发现 4 个工具，服务为 MCP Server Adapter 1.0.0，协商协议为 2025-03-26。
+
+| 检查 | 本次观察 |
+|---|---|
+| 上下文 | 默认选择命令，Hybrid，参数化，mm，根组件为活动组件，顶层实例 0 |
+| 根组件 | 3 个 B-Rep 对象，2 个封闭实体，其中 1 个可见。另有 1 个隐藏的非封闭对象 |
+| 草图和时间线 | 5 个草图中 4 个完全约束。时间线标记 25/25，25 项健康，不能由此推断全部草图完全约束 |
+| 图像和响应 | Python 输出在业务 JSON 的 `message` 中，截图以 MCP 图像块返回，当前视图可读 |
+
+本次未写入、重算、切换文档、撤销、保存或导出。先前的[建模实测](phone-stand-test.md)使用 2706.1.17。2707 的 Part、Assembly、直接建模和新版装配约束尚未在实际文档中验收。
+
+版本依据见 Autodesk 的 [MCP 服务说明](https://help.autodesk.com/cloudhelp/ENU/Fusion-MCP/files/FMCP-OVERVIEW.htm)、[设计意图](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/DesignIntent_UM.htm)、[BRepBody](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/fusion_BRepBody.htm) 和 [API 变更](https://help.autodesk.com/view/fusion360/ENU/?contextId=APIWhatsNew)。本机 API 查询能找到 `Component.assemblyConstraintSets`（标记为预览）和 `ConstructionPointInput.setByPath`，仅验证了文档可查询。
 
 ## 接入方式
 
@@ -16,7 +31,7 @@ Codex 资料：[Skills](https://developers.openai.com/codex/skills/)、[MCP](htt
 ## 通用检查
 
 1. 确认客户端能读到 SKILL.md，且相对引用的 references/scripts 完整。
-2. 确认 Fusion 已运行、插件已加载，宿主能看到当前工具 schema；不要照抄旧参数表。
+2. 确认 Fusion 已运行、所用的 MCP 服务已启用，宿主能看到当前工具 schema。
 3. 做当前任务所需的只读查询；脚本执行入口、只读限制、返回输出按实际说明确认。
 4. 分别验证截图能否获取、客户端能否传递图像、模型能否理解。任一环节缺失时标记外观未验证。
 5. 用户授权建模后，用简单模型检查单位、参数依赖、几何健康与恢复方式。远端代理的 localhost 是远端自身，需要可达的连接路径。

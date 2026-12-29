@@ -59,7 +59,8 @@ def service(mode="json"):
                         self.wfile.write(b": keepalive\n\n")
                         self.wfile.flush()
                         time.sleep(0.02)
-                except (BrokenPipeError, ConnectionResetError):
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                    # The deadline test deliberately disconnects mid-stream (WinError 10053).
                     pass
             elif mode in {"sse", "timeout"}:
                 text = json.dumps(message, indent=2)
